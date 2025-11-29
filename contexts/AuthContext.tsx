@@ -79,13 +79,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
+        options: {
+          emailRedirectTo: 'https://pa2-sable.vercel.app/auth/callback',
+        },
       })
 
       if (error) return { error }
 
-      // 프로필 데이터 업데이트
+      // 프로필 데이터 생성 또는 업데이트 (upsert)
       if (authData.user) {
         const profileData: any = {
+          id: authData.user.id,
+          email: authData.user.email || data.email,
           nickname: data.nickname,
           user_type: data.userType,
         }
@@ -101,11 +106,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const { error: profileError } = await supabase
           .from('profiles')
-          .update(profileData)
-          .eq('id', authData.user.id)
+          .upsert(profileData, { onConflict: 'id' })
 
         if (profileError) {
-          console.error('Profile update error:', profileError)
+          console.error('Profile upsert error:', profileError)
         }
       }
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { differenceInDays } from 'date-fns'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export default function DashboardPage() {
   const { user, profile, loading, signOut } = useAuth()
@@ -71,16 +72,21 @@ export default function DashboardPage() {
         <div className="flex flex-col items-center justify-center mb-16" style={{ minHeight: '50vh' }}>
           <div className="relative mb-8">
             {/* 아기 얼굴 일러스트 */}
-            <div className="w-48 h-48 rounded-full bg-white shadow-lg flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-7xl mb-2">👶</div>
-                <div className="text-sm text-gray-500">
-                  {profile.nickname ? `${profile.nickname}님` : '환영합니다!'}
-                </div>
-              </div>
+            <div className="w-48 h-48 rounded-full bg-white shadow-lg flex items-center justify-center overflow-hidden">
+              <Image
+                src="/babyface.png"
+                alt="아기 얼굴"
+                width={192}
+                height={192}
+                className="object-cover"
+              />
             </div>
             {/* 하트 장식 */}
             <div className="absolute -top-2 -right-2 text-4xl">💗</div>
+            {/* 닉네임 표시 */}
+            <div className="text-center mt-4 text-sm text-gray-500">
+              {profile.nickname ? `${profile.nickname}님` : '환영합니다!'}
+            </div>
           </div>
 
           <h2 className="text-2xl font-bold text-center mb-2" style={{ color: '#a78bfa' }}>

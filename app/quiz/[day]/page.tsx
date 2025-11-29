@@ -35,10 +35,20 @@ export default function QuizDetailPage() {
 
   const loadQuiz = async () => {
     try {
+      // 전체 퀴즈 개수 조회
+      const { count } = await supabase
+        .from('quizzes')
+        .select('*', { count: 'exact', head: true })
+
+      const totalQuizzes = count || 21 // 기본값 21
+
+      // 순환 로직: 1-based index로 변환
+      const circularDay = ((day - 1) % totalQuizzes) + 1
+
       const { data, error } = await supabase
         .from('quizzes')
         .select('*')
-        .eq('day', day)
+        .eq('day', circularDay)
         .single()
 
       if (error) throw error

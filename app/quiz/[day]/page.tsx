@@ -50,10 +50,11 @@ export default function QuizDetailPage() {
     }
   }
 
-  const handleSubmit = async () => {
-    if (!selectedAnswer || !quiz || !user) return
+  const handleAnswerClick = async (answer: string) => {
+    if (submitted || !quiz || !user) return
 
-    const correct = selectedAnswer === quiz.answer
+    setSelectedAnswer(answer)
+    const correct = answer === quiz.answer
     setIsCorrect(correct)
     setSubmitted(true)
 
@@ -62,7 +63,7 @@ export default function QuizDetailPage() {
       await supabase.from('quiz_answers').insert({
         user_id: user.id,
         quiz_id: quiz.id,
-        user_answer: selectedAnswer,
+        user_answer: answer,
         is_correct: correct,
       })
     } catch (error) {
@@ -89,7 +90,7 @@ export default function QuizDetailPage() {
               })
             ])
             setCopied(true)
-            setTimeout(() => setCopied(false), 3000) // 3초 후 원래대로
+            setTimeout(() => setCopied(false), 3000)
           } catch (err) {
             console.error('클립보드 복사 실패:', err)
             alert('클립보드 복사에 실패했습니다.')
@@ -118,7 +119,7 @@ export default function QuizDetailPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, var(--cream) 0%, var(--mint) 100%)' }}>
+    <div className="min-h-screen pb-24" style={{ background: 'linear-gradient(135deg, #fef3c7 0%, #d8b4fe 100%)' }}>
       <div className="max-w-2xl mx-auto px-4 py-8">
         {/* 헤더 */}
         <div className="mb-8">
@@ -126,7 +127,7 @@ export default function QuizDetailPage() {
             ← 퀴즈 목록
           </Link>
           <div className="text-sm text-gray-600 mb-2">DAY {day}</div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--soft-purple)' }}>
+          <h1 className="text-2xl font-bold" style={{ color: '#a78bfa' }}>
             오늘의 퀴즈
           </h1>
         </div>
@@ -152,22 +153,14 @@ export default function QuizDetailPage() {
               {quiz.type === 'ox' ? (
                 <>
                   <button
-                    onClick={() => setSelectedAnswer('O')}
-                    className={`w-full p-4 rounded-2xl text-left transition-all ${
-                      selectedAnswer === 'O'
-                        ? 'bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300'
-                        : 'bg-gray-50 hover:bg-gray-100'
-                    }`}
+                    onClick={() => handleAnswerClick('O')}
+                    className="w-full p-4 rounded-2xl text-left transition-all bg-gray-50 hover:bg-gradient-to-r hover:from-purple-100 hover:to-pink-100 hover:border-2 hover:border-purple-300"
                   >
                     <span className="font-semibold">O (맞다)</span>
                   </button>
                   <button
-                    onClick={() => setSelectedAnswer('X')}
-                    className={`w-full p-4 rounded-2xl text-left transition-all ${
-                      selectedAnswer === 'X'
-                        ? 'bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300'
-                        : 'bg-gray-50 hover:bg-gray-100'
-                    }`}
+                    onClick={() => handleAnswerClick('X')}
+                    className="w-full p-4 rounded-2xl text-left transition-all bg-gray-50 hover:bg-gradient-to-r hover:from-purple-100 hover:to-pink-100 hover:border-2 hover:border-purple-300"
                   >
                     <span className="font-semibold">X (틀리다)</span>
                   </button>
@@ -176,12 +169,8 @@ export default function QuizDetailPage() {
                 quiz.options?.map((option, index) => (
                   <button
                     key={index}
-                    onClick={() => setSelectedAnswer(String(index + 1))}
-                    className={`w-full p-4 rounded-2xl text-left transition-all ${
-                      selectedAnswer === String(index + 1)
-                        ? 'bg-gradient-to-r from-purple-100 to-pink-100 border-2 border-purple-300'
-                        : 'bg-gray-50 hover:bg-gray-100'
-                    }`}
+                    onClick={() => handleAnswerClick(String(index + 1))}
+                    className="w-full p-4 rounded-2xl text-left transition-all bg-gray-50 hover:bg-gradient-to-r hover:from-purple-100 hover:to-pink-100 hover:border-2 hover:border-purple-300"
                   >
                     <span className="font-semibold">{index + 1}. {option}</span>
                   </button>
@@ -215,7 +204,7 @@ export default function QuizDetailPage() {
                 <div className="flex items-start gap-3">
                   <div className="text-2xl">💡</div>
                   <div className="flex-1">
-                    <div className="font-semibold mb-2" style={{ color: '#b5a7d5' }}>
+                    <div className="font-semibold mb-2" style={{ color: '#a78bfa' }}>
                       해설
                     </div>
                     <p className="leading-relaxed" style={{ color: '#4b5563' }}>{quiz.explanation}</p>
@@ -227,37 +216,31 @@ export default function QuizDetailPage() {
         </div>
 
         {/* 버튼 */}
-        <div className="space-y-3">
-          {!submitted ? (
+        {submitted && (
+          <div className="space-y-3">
             <button
-              onClick={handleSubmit}
-              disabled={!selectedAnswer}
-              className="w-full py-4 rounded-2xl font-semibold text-white transition-all disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, var(--soft-purple) 0%, var(--pink) 100%)' }}
+              onClick={handleShare}
+              className="w-full py-4 rounded-2xl font-semibold text-white transition-all"
+              style={{
+                background: copied
+                  ? 'linear-gradient(135deg, #10b981 0%, #34d399 100%)'
+                  : 'linear-gradient(135deg, #a78bfa 0%, #f9a8d4 100%)'
+              }}
             >
-              제출하기
+              {copied ? '✓ 복사 완료!' : '📤 공유하기'}
             </button>
-          ) : (
-            <>
-              <button
-                onClick={handleShare}
-                className="w-full py-4 rounded-2xl font-semibold text-white transition-all"
-                style={{
-                  background: copied
-                    ? 'linear-gradient(135deg, #10b981 0%, #34d399 100%)'
-                    : 'linear-gradient(135deg, #b5a7d5 0%, #ffd4e5 100%)'
-                }}
-              >
-                {copied ? '✓ 클립보드에 복사됨!' : '📋 클립보드에 복사'}
+            <Link href="/quiz">
+              <button className="w-full py-4 rounded-2xl font-semibold bg-white border-2 border-purple-200 hover:bg-purple-50 transition-all" style={{ color: '#a78bfa' }}>
+                퀴즈 목록으로
               </button>
-              <Link href="/quiz">
-                <button className="w-full py-4 rounded-2xl font-semibold bg-gray-100 hover:bg-gray-200 transition-all">
-                  퀴즈 목록으로
-                </button>
-              </Link>
-            </>
-          )}
-        </div>
+            </Link>
+            <Link href="/dashboard">
+              <button className="w-full py-4 rounded-2xl font-semibold bg-gray-100 hover:bg-gray-200 transition-all">
+                홈으로
+              </button>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )

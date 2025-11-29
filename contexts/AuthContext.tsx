@@ -5,11 +5,20 @@ import { User, AuthError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { Profile } from '@/types/database.types'
 
+interface SignUpData {
+  email: string
+  password: string
+  nickname: string
+  userType: 'pregnant' | 'preparing' | 'other'
+  pregnancyStartDate?: string
+  dueDate?: string
+}
+
 interface AuthContextType {
   user: User | null
   profile: Profile | null
   loading: boolean
-  signUp: (email: string, password: string, pregnancyStartDate: string) => Promise<{ error: AuthError | null }>
+  signUp: (data: SignUpData) => Promise<{ error: AuthError | null }>
   signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>
   signOut: () => Promise<void>
 }
@@ -65,21 +74,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const signUp = async (email: string, password: string, pregnancyStartDate: string) => {
+  const signUp = async (data: SignUpData) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
+      const { data: authData, error } = await supabase.auth.signUp({
+        email: data.email,
+        password: data.password,
       })
 
       if (error) return { error }
 
-      // 프로필에 임신 시작일 업데이트
-      if (data.user) {
-        await supabase
+      // 프로필 데이터 업데이트
+      if (authData.user) {
+        const profileData: any = {
+          nickname: data.nickname,
+          user_type: data.userType,
+        }
+
+        if (data.userType === 'pregnant') {
+          if (data.pregnancyStartDate) {
+            profileData.pregnancy_start_date = data.pregnancyStartDate
+          }
+          if (data.dueDate) {
+            profileData.due_date = data.dueDate
+          }
+        }
+
+        const { error: profileError } = await supabase
           .from('profiles')
-          .update({ pregnancy_start_date: pregnancyStartDate })
-          .eq('id', data.user.id)
+          .update(profileData)
+          .eq('id', authData.user.id)
+
+        if (profileError) {
+          console.error('Profile update error:', profileError)
+        }
       }
 
       return { error: null }

@@ -8,7 +8,10 @@ export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [userType, setUserType] = useState<'pregnant' | 'preparing' | 'other'>('pregnant')
   const [pregnancyStartDate, setPregnancyStartDate] = useState('')
+  const [dueDate, setDueDate] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { signIn, signUp } = useAuth()
@@ -28,12 +31,26 @@ export default function AuthPage() {
           router.push('/dashboard')
         }
       } else {
-        if (!pregnancyStartDate) {
-          setError('임신 시작일을 선택해주세요.')
+        if (!nickname) {
+          setError('닉네임을 입력해주세요.')
           setLoading(false)
           return
         }
-        const { error } = await signUp(email, password, pregnancyStartDate)
+        if (userType === 'pregnant' && !pregnancyStartDate) {
+          setError('마지막 생리 시작일을 선택해주세요.')
+          setLoading(false)
+          return
+        }
+
+        const { error } = await signUp({
+          email,
+          password,
+          nickname,
+          userType,
+          pregnancyStartDate: userType === 'pregnant' ? pregnancyStartDate : undefined,
+          dueDate: userType === 'pregnant' ? dueDate : undefined,
+        })
+
         if (error) {
           setError('회원가입에 실패했습니다. 다시 시도해주세요.')
         } else {
@@ -92,19 +109,94 @@ export default function AuthPage() {
             </div>
 
             {!isLogin && (
-              <div>
-                <label htmlFor="pregnancyStartDate" className="block text-sm font-medium text-gray-700 mb-2">
-                  임신 시작일 (마지막 생리 시작일)
-                </label>
-                <input
-                  id="pregnancyStartDate"
-                  type="date"
-                  value={pregnancyStartDate}
-                  onChange={(e) => setPregnancyStartDate(e.target.value)}
-                  required={!isLogin}
-                  className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                />
-              </div>
+              <>
+                <div>
+                  <label htmlFor="nickname" className="block text-sm font-medium text-gray-700 mb-2">
+                    닉네임
+                  </label>
+                  <input
+                    id="nickname"
+                    type="text"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    required={!isLogin}
+                    className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                    placeholder="사용하실 닉네임을 입력해주세요"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    사용자 유형
+                  </label>
+                  <div className="space-y-2">
+                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="userType"
+                        value="pregnant"
+                        checked={userType === 'pregnant'}
+                        onChange={(e) => setUserType(e.target.value as 'pregnant')}
+                        className="mr-3"
+                      />
+                      <span>임산부</span>
+                    </label>
+                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="userType"
+                        value="preparing"
+                        checked={userType === 'preparing'}
+                        onChange={(e) => setUserType(e.target.value as 'preparing')}
+                        className="mr-3"
+                      />
+                      <span>임신 준비중</span>
+                    </label>
+                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="userType"
+                        value="other"
+                        checked={userType === 'other'}
+                        onChange={(e) => setUserType(e.target.value as 'other')}
+                        className="mr-3"
+                      />
+                      <span>기타</span>
+                    </label>
+                  </div>
+                </div>
+
+                {userType === 'pregnant' && (
+                  <>
+                    <div>
+                      <label htmlFor="pregnancyStartDate" className="block text-sm font-medium text-gray-700 mb-2">
+                        마지막 생리 시작일
+                      </label>
+                      <input
+                        id="pregnancyStartDate"
+                        type="date"
+                        value={pregnancyStartDate}
+                        onChange={(e) => setPregnancyStartDate(e.target.value)}
+                        required={userType === 'pregnant'}
+                        className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="dueDate" className="block text-sm font-medium text-gray-700 mb-2">
+                        출산 예정일 (선택사항)
+                      </label>
+                      <input
+                        id="dueDate"
+                        type="date"
+                        value={dueDate}
+                        onChange={(e) => setDueDate(e.target.value)}
+                        className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                      />
+                    </div>
+                  </>
+                )}
+              </>
             )}
 
             {error && (

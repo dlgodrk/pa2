@@ -1,7 +1,10 @@
 export interface Profile {
   id: string
   email: string
+  nickname: string | null
+  user_type: 'pregnant' | 'preparing' | 'other' | null
   pregnancy_start_date: string | null
+  due_date: string | null
   created_at: string
   updated_at: string
 }

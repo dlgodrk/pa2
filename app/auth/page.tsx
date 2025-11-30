@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { Heart, Baby, User, Mail, Lock } from 'lucide-react'
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -65,167 +66,230 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(135deg, var(--lavender) 0%, var(--cream) 100%)' }}>
-      <div className="max-w-md w-full">
-        <div className="bg-white rounded-3xl shadow-lg p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--soft-purple)' }}>
-              {isLogin ? '로그인' : '회원가입'}
-            </h1>
-            <p className="text-gray-600">
-              {isLogin ? '다시 만나서 반가워요!' : '환영합니다!'}
-            </p>
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Logo/Header */}
+        <div className="text-center mb-8">
+          <div
+            className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-4"
+            style={{ background: 'linear-gradient(135deg, #ffa3cb 0%, #a78bfa 100%)' }}
+          >
+            <Heart className="w-10 h-10 text-white fill-white" />
           </div>
+          <h1 className="text-3xl mb-2" style={{ color: 'var(--primary-600)' }}>
+            하루맘
+          </h1>
+          <p className="text-neutral-600">매일매일 함께하는 임신 케어</p>
+        </div>
+
+        {/* Form Card */}
+        <div
+          className="bg-white rounded-3xl shadow-xl p-8 border-2"
+          style={{ borderColor: 'var(--primary-100)' }}
+        >
+          <h2 className="text-center mb-6" style={{ color: 'var(--primary-700)' }}>
+            {isLogin ? '로그인' : '회원가입'}
+          </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
                 이메일
               </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                placeholder="example@email.com"
-              />
+              <div className="relative">
+                <Mail
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+                  style={{ color: 'var(--primary-400)' }}
+                />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="이메일을 입력하세요"
+                  required
+                  className="w-full pl-11 pr-4 py-3 border-2 rounded-xl outline-none transition-all"
+                  style={{ borderColor: 'var(--primary-200)' }}
+                  onFocus={(e) => (e.target.style.borderColor = 'var(--primary-400)')}
+                  onBlur={(e) => (e.target.style.borderColor = 'var(--primary-200)')}
+                />
+              </div>
             </div>
 
+            {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
                 비밀번호
               </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <Lock
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+                  style={{ color: 'var(--primary-400)' }}
+                />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="비밀번호를 입력하세요"
+                  required
+                  className="w-full pl-11 pr-4 py-3 border-2 rounded-xl outline-none transition-all"
+                  style={{ borderColor: 'var(--primary-200)' }}
+                  onFocus={(e) => (e.target.style.borderColor = 'var(--primary-400)')}
+                  onBlur={(e) => (e.target.style.borderColor = 'var(--primary-200)')}
+                />
+              </div>
             </div>
 
+            {/* Signup only fields */}
             {!isLogin && (
               <>
+                {/* Nickname */}
                 <div>
-                  <label htmlFor="nickname" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
                     닉네임
                   </label>
-                  <input
-                    id="nickname"
-                    type="text"
-                    value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
-                    required={!isLogin}
-                    className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                    placeholder="사용하실 닉네임을 입력해주세요"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    사용자 유형
-                  </label>
-                  <div className="space-y-2">
-                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
-                      <input
-                        type="radio"
-                        name="userType"
-                        value="pregnant"
-                        checked={userType === 'pregnant'}
-                        onChange={(e) => setUserType(e.target.value as 'pregnant')}
-                        className="mr-3"
-                      />
-                      <span>임산부</span>
-                    </label>
-                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
-                      <input
-                        type="radio"
-                        name="userType"
-                        value="preparing"
-                        checked={userType === 'preparing'}
-                        onChange={(e) => setUserType(e.target.value as 'preparing')}
-                        className="mr-3"
-                      />
-                      <span>임신 준비중</span>
-                    </label>
-                    <label className="flex items-center p-3 rounded-2xl border border-gray-300 cursor-pointer hover:bg-gray-50">
-                      <input
-                        type="radio"
-                        name="userType"
-                        value="other"
-                        checked={userType === 'other'}
-                        onChange={(e) => setUserType(e.target.value as 'other')}
-                        className="mr-3"
-                      />
-                      <span>기타</span>
-                    </label>
+                  <div className="relative">
+                    <User
+                      className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5"
+                      style={{ color: 'var(--primary-400)' }}
+                    />
+                    <input
+                      type="text"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      placeholder="닉네임을 입력하세요"
+                      required={!isLogin}
+                      className="w-full pl-11 pr-4 py-3 border-2 rounded-xl outline-none transition-all"
+                      style={{ borderColor: 'var(--primary-200)' }}
+                      onFocus={(e) => (e.target.style.borderColor = 'var(--primary-400)')}
+                      onBlur={(e) => (e.target.style.borderColor = 'var(--primary-200)')}
+                    />
                   </div>
                 </div>
 
-                {userType === 'pregnant' && (
-                  <>
-                    <div>
-                      <label htmlFor="pregnancyStartDate" className="block text-sm font-medium text-gray-700 mb-2">
-                        마지막 생리 시작일
-                      </label>
-                      <input
-                        id="pregnancyStartDate"
-                        type="date"
-                        value={pregnancyStartDate}
-                        onChange={(e) => setPregnancyStartDate(e.target.value)}
-                        required={userType === 'pregnant'}
-                        className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                      />
-                    </div>
+                {/* User Type */}
+                <div>
+                  <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
+                    사용자 유형
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setUserType('pregnant')}
+                      className="py-3 px-3 rounded-xl border-2 transition-all"
+                      style={{
+                        borderColor:
+                          userType === 'pregnant' ? 'var(--primary-500)' : 'var(--primary-200)',
+                        background: userType === 'pregnant' ? 'var(--primary-50)' : 'white',
+                        color:
+                          userType === 'pregnant' ? 'var(--primary-700)' : 'var(--neutral-600)',
+                      }}
+                    >
+                      임산부
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUserType('preparing')}
+                      className="py-3 px-3 rounded-xl border-2 transition-all"
+                      style={{
+                        borderColor:
+                          userType === 'preparing' ? 'var(--primary-500)' : 'var(--primary-200)',
+                        background: userType === 'preparing' ? 'var(--primary-50)' : 'white',
+                        color:
+                          userType === 'preparing' ? 'var(--primary-700)' : 'var(--neutral-600)',
+                      }}
+                    >
+                      준비중
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUserType('other')}
+                      className="py-3 px-3 rounded-xl border-2 transition-all"
+                      style={{
+                        borderColor:
+                          userType === 'other' ? 'var(--primary-500)' : 'var(--primary-200)',
+                        background: userType === 'other' ? 'var(--primary-50)' : 'white',
+                        color: userType === 'other' ? 'var(--primary-700)' : 'var(--neutral-600)',
+                      }}
+                    >
+                      기타
+                    </button>
+                  </div>
+                </div>
 
-                    <div>
-                      <label htmlFor="dueDate" className="block text-sm font-medium text-gray-700 mb-2">
-                        출산 예정일 (선택사항)
-                      </label>
-                      <input
-                        id="dueDate"
-                        type="date"
-                        value={dueDate}
-                        onChange={(e) => setDueDate(e.target.value)}
-                        className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
-                      />
-                    </div>
-                  </>
+                {/* Last Period Date (only for pregnant) */}
+                {userType === 'pregnant' && (
+                  <div>
+                    <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
+                      마지막 생리 시작일
+                    </label>
+                    <input
+                      type="date"
+                      value={pregnancyStartDate}
+                      onChange={(e) => setPregnancyStartDate(e.target.value)}
+                      required={userType === 'pregnant'}
+                      className="w-full px-4 py-3 border-2 rounded-xl outline-none transition-all"
+                      style={{ borderColor: 'var(--primary-200)' }}
+                      onFocus={(e) => (e.target.style.borderColor = 'var(--primary-400)')}
+                      onBlur={(e) => (e.target.style.borderColor = 'var(--primary-200)')}
+                    />
+                  </div>
+                )}
+
+                {/* Due Date */}
+                {userType === 'pregnant' && (
+                  <div>
+                    <label className="block mb-2 text-sm" style={{ color: 'var(--neutral-700)' }}>
+                      출산 예정일 <span className="text-neutral-400">(선택사항)</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                      className="w-full px-4 py-3 border-2 rounded-xl outline-none transition-all"
+                      style={{ borderColor: 'var(--primary-200)' }}
+                      onFocus={(e) => (e.target.style.borderColor = 'var(--primary-400)')}
+                      onBlur={(e) => (e.target.style.borderColor = 'var(--primary-200)')}
+                    />
+                  </div>
                 )}
               </>
             )}
 
+            {/* Error Message */}
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">
+              <div
+                className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm"
+              >
                 {error}
               </div>
             )}
 
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-2xl font-semibold text-white transition-all disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg, var(--soft-purple) 0%, var(--pink) 100%)' }}
+              className="w-full py-4 rounded-xl text-white transition-all hover:opacity-90 mt-6 disabled:opacity-50"
+              style={{ background: 'linear-gradient(135deg, #fe6aa8 0%, #a78bfa 100%)' }}
             >
               {loading ? '처리 중...' : isLogin ? '로그인' : '회원가입'}
             </button>
-          </form>
 
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => {
-                setIsLogin(!isLogin)
-                setError('')
-              }}
-              className="text-sm text-gray-600 hover:text-purple-600 transition-colors"
-            >
-              {isLogin ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인'}
-            </button>
-          </div>
+            {/* Toggle Link */}
+            <div className="text-center mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLogin(!isLogin)
+                  setError('')
+                }}
+                className="text-sm"
+                style={{ color: 'var(--primary-600)' }}
+              >
+                {isLogin ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인'}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
